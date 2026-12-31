@@ -75,6 +75,8 @@ jobs:
     needs:
       - get_version_tag
     uses: ./.github/workflows/ci.yml
+    secrets:
+      CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
     permissions:
       contents: read
       id-token: write

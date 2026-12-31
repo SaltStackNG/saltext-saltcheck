@@ -39,6 +39,8 @@ jobs:
       - check_release_in_progress
     if: needs.check_release_in_progress.outputs.count == '0'
     uses: ./.github/workflows/ci.yml
+    secrets:
+      CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
     permissions:
       contents: read
       id-token: write

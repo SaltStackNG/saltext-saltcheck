@@ -3,6 +3,9 @@ name: CI
 
 on:
   workflow_call:
+    secrets:
+      CODACY_PROJECT_TOKEN:
+        required: false
 
 jobs:
   get-changed-files:
@@ -27,6 +30,8 @@ jobs:
     needs:
       - pre-commit
     uses: ./.github/workflows/test-action.yml
+    secrets:
+      CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
 
   docs:
     name: Docs

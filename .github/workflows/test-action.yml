@@ -3,6 +3,13 @@ name: Testing
 
 on:
   workflow_call:
+    secrets:
+      CODACY_PROJECT_TOKEN:
+        required: false
+
+env:
+  # Pinned codacy/codacy-coverage-reporter release; get.sh verifies its checksum.
+  CODACY_REPORTER_VERSION: '14.1.4'
 
 jobs:
 
@@ -86,6 +93,29 @@ jobs:
           use_oidc: true
           version: v11.2.8
 
+      - name: Check if Codacy is set up
+        id: codacy
+        env:
+          CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+        run: |
+          if [ -n "$CODACY_PROJECT_TOKEN" ]; then
+            echo "available=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload Project Code Coverage to Codacy
+        # Each matrix job sends a partial report; the Codacy job below
+        # finalizes them once all Linux jobs are done.
+        if: steps.codacy.outputs.available == '1'
+        continue-on-error: true
+        env:
+          CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          bash <(curl -fsSL https://coverage.codacy.com/get.sh) report \
+            --partial --commit-uuid "$COMMIT_SHA" -r artifacts/coverage-project.xml
+
       - name: Upload Logs
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
@@ -98,6 +128,34 @@ jobs:
         uses: ./.github/actions/upload-exitstatus
         with:
           name: ${{ github.job }}-Py${{ matrix.python-version }}-Salt${{ matrix.salt-version }}
+
+  Codacy:
+    name: Finalize Codacy Coverage
+    needs:
+      - Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Check if Codacy is set up
+        id: codacy
+        env:
+          CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+        run: |
+          if [ -n "$CODACY_PROJECT_TOKEN" ]; then
+            echo "available=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Finalize Code Coverage on Codacy
+        if: steps.codacy.outputs.available == '1'
+        continue-on-error: true
+        env:
+          CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          bash <(curl -fsSL https://coverage.codacy.com/get.sh) final --commit-uuid "$COMMIT_SHA"
 
   Windows:
     # Disabled until the Windows test runs are stable. Set the repository
