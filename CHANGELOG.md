@@ -3,3 +3,10 @@ The changelog format is based on [Keep a Changelog](https://keepachangelog.com/e
 This project uses [Semantic Versioning](https://semver.org/) - MAJOR.MINOR.PATCH
 
 # Changelog
+
+## 0.1.0 (2026-12-31)
+
+
+### Added
+
+- Migrated the saltcheck execution module and its Salt SSH wrapper from the SaltStack NG core into this standalone extension.
