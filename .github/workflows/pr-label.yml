@@ -1,0 +1,37 @@
+---
+# Runs the full CI, including the tests, when the test:full label is added to
+# a pull request, whatever files it changes. Further pushes to a labeled pull
+# request run the tests through pr.yml. Windows and macOS stay off as in every
+# other workflow (see test-action.yml).
+#
+# This is a separate workflow because GitHub cannot filter label events by
+# name: every other label starts a run whose jobs are skipped, and skipped
+# jobs must not share names with the required checks of pr.yml, since GitHub
+# treats a skipped check as passing.
+name: Pull Request Full Tests
+
+on:
+  pull_request:
+    types:
+      - labeled
+
+jobs:
+  call_central_workflow:
+    name: Full CI
+    if: github.event.label.name == 'test:full'
+    uses: ./.github/workflows/ci.yml
+    with:
+      tests-on-changes-only: true
+    secrets:
+      CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: read
+
+  set_resolution:
+    name: Set the Full CI Exit Status
+    if: always() && github.event.label.name == 'test:full'
+    needs:
+      - call_central_workflow
+    uses: ./.github/workflows/set-resolution-action.yml

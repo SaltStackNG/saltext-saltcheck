@@ -33,6 +33,20 @@ jobs:
             deleted:
               - deleted:
                 - '**'
+            # Changes that can affect test results. Pull requests run the test
+            # jobs only if one of these changed or the PR has the test:full label.
+            tests:
+              - added|modified|deleted:
+                - src/**
+                - tests/**
+                - pyproject.toml
+                - setup.py
+                - noxfile.py
+                - .coveragerc
+                - .github/workflows/ci.yml
+                - .github/workflows/test-action.yml
+                - .github/workflows/get-changed-files.yml
+                - .github/actions/**
             pre-commit:
               - added|modified|deleted:
                 - .pre-commit-hooks/**

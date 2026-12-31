@@ -158,8 +158,8 @@ jobs:
           bash <(curl -fsSL https://coverage.codacy.com/get.sh) final --commit-uuid "$COMMIT_SHA"
 
   Windows:
-    # Disabled until the Windows test runs are stable. Set the repository
-    # variable RUN_WINDOWS_TESTS to 'true' to run them.
+    # Windows is not tested for now, in any workflow. Set the repository
+    # variable RUN_WINDOWS_TESTS to 'true' to run these jobs.
     if: vars.RUN_WINDOWS_TESTS == 'true'
     runs-on: windows-2025
     timeout-minutes: 40
@@ -250,8 +250,8 @@ jobs:
           name: ${{ github.job }}-Py${{ matrix.python-version }}-Salt${{ matrix.salt-version }}
 
   macOS:
-    # Disabled until the macOS test runs are stable. Set the repository
-    # variable RUN_MACOS_TESTS to 'true' to run them.
+    # macOS is not tested for now, in any workflow. Set the repository
+    # variable RUN_MACOS_TESTS to 'true' to run these jobs.
     if: vars.RUN_MACOS_TESTS == 'true'
     runs-on: macos-26
     timeout-minutes: 40

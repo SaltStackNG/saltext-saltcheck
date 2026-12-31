@@ -3,6 +3,15 @@ name: CI
 
 on:
   workflow_call:
+    inputs:
+      tests-on-changes-only:
+        description: >-
+          Run the test jobs only if files that affect tests changed or the pull
+          request has the test:full label. Callers other than pull requests
+          (pushes, tags, releases) always run the tests.
+        type: boolean
+        required: false
+        default: false
     secrets:
       CODACY_PROJECT_TOKEN:
         required: false
@@ -28,7 +37,12 @@ jobs:
   test:
     name: Test
     needs:
+      - get-changed-files
       - pre-commit
+    if: >-
+      !inputs.tests-on-changes-only
+      || fromJSON(needs.get-changed-files.outputs.changed-files).tests == 'true'
+      || contains(github.event.pull_request.labels.*.name, 'test:full')
     uses: ./.github/workflows/test-action.yml
     secrets:
       CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
