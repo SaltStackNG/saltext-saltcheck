@@ -14,7 +14,7 @@ write_to_template = "__version__ = \"{version}\"\n"
 name = "saltext.saltcheck"
 description = "Salt Extension for Saltcheck: unit testing of Salt states"
 authors = [
-    {name = "Andru Cherny", email = "wiroatom@gmail.com"},
+    {name = "Andru Cherny", email = "a.cherny@rndteam.net"},
 ]
 keywords = [
     "salt-extension",
