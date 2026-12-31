@@ -18,6 +18,9 @@ jobs:
           - {salt-version: "3006.27", python-version: "3.10"}
           - {salt-version: "3006.27", python-version: "3.11"}
           - {salt-version: "3008.2", python-version: "3.14"}
+          # SaltStack NG (Salt 3009.x) main branch. 3.14 matches the NG onedir Python.
+          - {salt-version: "ng-master", python-version: "3.10"}
+          - {salt-version: "ng-master", python-version: "3.14"}
 
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
@@ -42,6 +45,11 @@ jobs:
           SALT_REQUIREMENT: salt==${{ matrix.salt-version }}
         run: |
           nox --force-color -e tests-3 --install-only
+
+      - name: Show Salt Version
+        # Records the exact commit for floating refs such as ng-master
+        run: |
+          .nox/tests-3/bin/python -c "import salt.version; print(salt.version.__version__)"
 
       - name: Test
         env:

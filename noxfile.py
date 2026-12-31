@@ -35,6 +35,9 @@ COVERAGE_REQUIREMENT = os.environ.get("COVERAGE_REQUIREMENT") or "coverage==7.14
 SALT_REQUIREMENT = os.environ.get("SALT_REQUIREMENT") or "salt>=3006"
 if SALT_REQUIREMENT == "salt==master":
     SALT_REQUIREMENT = "git+https://github.com/saltstack/salt.git@master"
+elif SALT_REQUIREMENT == "salt==ng-master":
+    # SaltStack NG is not published on PyPI; install it from the main branch.
+    SALT_REQUIREMENT = "salt @ git+https://github.com/SaltStackNG/salt.git@master"
 
 # Prevent Python from writing bytecode
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
