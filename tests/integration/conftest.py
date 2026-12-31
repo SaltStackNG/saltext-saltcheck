@@ -1,3 +1,5 @@
+import pathlib
+
 import pytest
 
 
@@ -38,3 +40,40 @@ def salt_ssh_cli(
         target_host="localhost",
         client_key=str(sshd_config_dir / "client_key"),
     )
+
+
+FIXTURES_FILE_ROOT = pathlib.Path(__file__).resolve().parent.parent / "fixtures" / "file"
+
+
+@pytest.fixture(scope="package")
+def top_state_tree(tmp_path_factory):  # pragma: no cover
+    """
+    Extra base state tree holding a top file that assigns the
+    ``validate-saltcheck`` state, so highstate tests have something to run.
+    """
+    tree = tmp_path_factory.mktemp("state-tree-top")
+    (tree / "top.sls").write_text("base:\n  '*':\n    - validate-saltcheck\n")
+    return tree
+
+
+@pytest.fixture(scope="package")
+def file_roots(top_state_tree):  # pragma: no cover
+    """
+    The ``validate-saltcheck`` fixtures, with base and prod served from
+    separate roots so tests can tell the environments apart.
+    """
+    return {
+        "base": [str(top_state_tree), str(FIXTURES_FILE_ROOT / "base")],
+        "prod": [str(FIXTURES_FILE_ROOT / "prod")],
+    }
+
+
+@pytest.fixture(scope="package")
+def master_config(file_roots):  # pragma: no cover
+    return {"file_roots": file_roots}
+
+
+@pytest.fixture(scope="package")
+def minion_config(file_roots):  # pragma: no cover
+    # Used by ``salt-call --local``
+    return {"file_roots": file_roots}
