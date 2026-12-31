@@ -7,10 +7,45 @@ Salt Extension for Saltcheck: unit testing of Salt states
 If you discover a security vulnerability, please refer
 to [Salt's security guide][security].
 
+## About
+
+This extension ships [SaltCheck](https://docs.saltproject.io/en/latest/ref/modules/all/salt.modules.saltcheck.html),
+the unit testing framework for Salt states, outside of the Salt core:
+
+* the `saltcheck` execution module;
+* the `saltcheck` Salt-SSH wrapper.
+
+The code was moved from Salt without behavioural changes. Existing `.tst` files and
+calls keep working as they are:
+
+```bash
+salt-call saltcheck.run_state_tests nginx
+salt '*' saltcheck.run_state_tests nginx
+salt-ssh '*' saltcheck.run_state_tests nginx
+salt-call saltcheck.run_highstate_tests
+```
+
+When installed alongside a Salt release that still bundles SaltCheck, the Salt loader
+uses the implementation from this extension.
+
+## Installation
+
+Install the extension into the Python environment of every Salt process that runs
+SaltCheck (minions and, for Salt-SSH, the controller):
+
+```bash
+salt-pip install saltext.saltcheck
+```
+
+JUnit output (`junit=True`) needs the optional `junit-xml` dependency:
+
+```bash
+salt-pip install 'saltext.saltcheck[junit]'
+```
+
 ## User Documentation
 
-For setup and usage instructions, please refer to the
-module docstrings (for now, documentation is coming!).
+For usage instructions, please refer to the execution module docstrings.
 
 ## Contributing
 

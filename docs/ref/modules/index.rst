@@ -9,4 +9,4 @@ _________________
 .. autosummary::
     :toctree:
 
-    saltcheck_mod
+    saltcheck

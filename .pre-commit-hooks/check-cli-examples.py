@@ -6,6 +6,12 @@ import sys
 CODE_ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXECUTION_MODULES_PATH = CODE_ROOT / "src" / "saltext" / "saltcheck" / "modules"
 
+# Public functions that are not meant to be called from the CLI.
+# Mirrors the MISSING_EXAMPLES exclusions in Salt's tools/precommit/docstrings.py.
+MISSING_EXAMPLES = {
+    "saltcheck.py": ["parallel_scheck"],
+}
+
 
 def check_cli_examples(files):
     """
@@ -26,6 +32,8 @@ def check_cli_examples(files):
         for funcdef in [node for node in module.body if isinstance(node, ast.FunctionDef)]:
             if funcdef.name.startswith("_"):
                 # We're not interested in internal functions
+                continue
+            if funcdef.name in MISSING_EXAMPLES.get(str(relpath), ()):
                 continue
 
             docstring = ast.get_docstring(funcdef, clean=False)

@@ -79,6 +79,9 @@ docsauto = ["sphinx-autobuild"]
 lint = [
     "pylint==4.0.4",
 ]
+junit = [
+    "junit-xml",
+]
 tests = [
     "pytest>=7.2.0",
     "pytest-salt-factories>=1.0.0",
