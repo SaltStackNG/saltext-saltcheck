@@ -71,6 +71,12 @@ jobs:
       - check-prepare-release
     if: success() && needs.check-prepare-release.outputs.news-fragments-available == '1'
     uses: ./.github/workflows/prepare-release-action.yml
+    # The organization defaults GITHUB_TOKEN to read-only. Without an
+    # autorelease app, this job needs to push the release branch and open
+    # the release PR with that token.
+    permissions:
+      contents: write
+      pull-requests: write
     secrets:
       AUTORELEASE_CLID: ${{ secrets.AUTORELEASE_CLID }}
       AUTORELEASE_PRIV: ${{ secrets.AUTORELEASE_PRIV }}
