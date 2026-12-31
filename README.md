@@ -1,4 +1,4 @@
-# Salt Extension for Saltcheck
+# saltext-saltcheck
 
 Salt Extension for Saltcheck: unit testing of Salt states
 
@@ -9,43 +9,68 @@ to [Salt's security guide][security].
 
 ## About
 
-This extension ships [SaltCheck](https://docs.saltproject.io/en/latest/ref/modules/all/salt.modules.saltcheck.html),
-the unit testing framework for Salt states, outside of the Salt core:
+SaltCheck runs tests written in `.tst` files against the states of a minion and reports the
+results, optionally as JUnit XML. It was part of the SaltStack NG core until it was migrated into
+this extension, which provides:
 
 * the `saltcheck` execution module;
-* the `saltcheck` Salt-SSH wrapper.
+* the `saltcheck` wrapper module for Salt SSH.
 
-The code was moved from Salt without behavioural changes. Existing `.tst` files and
-calls keep working as they are:
-
-```bash
-salt-call saltcheck.run_state_tests nginx
-salt '*' saltcheck.run_state_tests nginx
-salt-ssh '*' saltcheck.run_state_tests nginx
-salt-call saltcheck.run_highstate_tests
-```
-
-When installed alongside a Salt release that still bundles SaltCheck, the Salt loader
-uses the implementation from this extension.
+Existing `.tst` files and `saltcheck.*` calls work as before.
 
 ## Installation
 
-Install the extension into the Python environment of every Salt process that runs
-SaltCheck (minions and, for Salt-SSH, the controller):
+Install the extension into the Python environment of every minion that runs SaltCheck and, for
+Salt SSH, of the controller:
 
 ```bash
-salt-pip install saltext.saltcheck
+salt-pip install saltext-saltcheck
 ```
 
 JUnit output (`junit=True`) needs the optional `junit-xml` dependency:
 
 ```bash
-salt-pip install 'saltext.saltcheck[junit]'
+salt-pip install 'saltext-saltcheck[junit]'
+```
+
+On Salt releases that still bundle SaltCheck, the Salt loader uses the execution module and the
+wrapper from the extension instead of the built-in ones.
+
+## Usage
+
+Tests for a state live in a `saltcheck-tests` directory next to it:
+
+```text
+/srv/salt/apache/
+    init.sls
+    saltcheck-tests/
+        init.tst
+```
+
+`saltcheck-tests/init.tst`:
+
+```yaml
+apache_installed:
+  module_and_function: pkg.version
+  args:
+    - apache2
+  assertion: assertNotEmpty
+```
+
+Run the tests of a state, or of all states assigned to a minion in the top file:
+
+```bash
+salt '*' saltcheck.run_state_tests apache
+salt-call saltcheck.run_state_tests apache check_all=True junit=True
+salt-ssh '*' saltcheck.run_state_tests apache
+salt '*' saltcheck.run_highstate_tests
 ```
 
 ## User Documentation
 
-For usage instructions, please refer to the execution module docstrings.
+The documentation lives in [`docs/`](docs/) and in the
+[execution module docstring](src/saltext/saltcheck/modules/saltcheck.py): test file keywords,
+supported assertions, examples and configuration options. Build it locally with `make docs`.
 
 ## Contributing
 

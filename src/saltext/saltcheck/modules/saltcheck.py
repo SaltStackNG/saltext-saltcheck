@@ -18,6 +18,11 @@ be specified in a ``tst`` file. Multiple ``tst`` files can be created in the ``s
 folder, and should be named the same as the associated state. The ``id`` of a test works in the
 same manner as in salt state files and should be unique and descriptive.
 
+.. note::
+
+    SaltCheck shipped with the Salt core before it became this extension. The
+    ``versionadded`` notes below refer to the Salt release that introduced a feature.
+
 
 .. versionadded:: 3000
     The ``saltcheck-tests`` folder can be customized using the ``saltcheck_test_location`` minion
@@ -61,7 +66,7 @@ Filesystem layout:
             config.tst
             deployment_validation.tst
 
-Tests can be run for each state by name, for all ``apache/saltcheck/*.tst``
+Tests can be run for each state by name, for all ``apache/saltcheck-tests/*.tst``
 files, or for all states assigned to the minion in top.sls. Tests may also be
 created with no associated state. These tests will be run through the use of
 ``saltcheck.run_state_tests``, but will not be automatically run by
@@ -263,7 +268,7 @@ Supported assertions
 .. warning::
 
   The saltcheck.state_apply function is an alias for
-  :py:func:`state.apply <salt.modules.state.apply>`. If using the
+  :py:func:`state.apply <salt.modules.state.apply_>`. If using the
   :ref:`ACL system <acl-eauth>` ``saltcheck.*`` might provide more capability
   than intended if only ``saltcheck.run_state_tests`` and
   ``saltcheck.run_highstate_tests`` are needed.
@@ -335,17 +340,14 @@ def run_test(**kwargs):
     """
     Execute one saltcheck test and return result
 
-    :param keyword arg test:
+    :param dict test: the test definition, using the keywords described in
+        the module documentation
 
     CLI Example:
 
     .. code-block:: bash
 
-        salt '*' saltcheck.run_test
-            test='{"module_and_function": "test.echo",
-                   "assertion": "assertEqual",
-                   "expected_return": "This works!",
-                   "args":["This works!"] }'
+        salt '*' saltcheck.run_test test='{"module_and_function": "test.echo", "assertion": "assertEqual", "expected_return": "This works!", "args": ["This works!"]}'
     """
     # salt converts the string to a dictionary auto-magically
     scheck = SaltCheck()
@@ -358,10 +360,10 @@ def run_test(**kwargs):
 
 def state_apply(state_name, **kwargs):
     """
-    Runs :py:func:`state.apply <salt.modules.state.apply>` with given options to set up test data.
+    Runs :py:func:`state.apply <salt.modules.state.apply_>` with given options to set up test data.
     Intended to be used for optional test setup or teardown
 
-    Reference the :py:func:`state.apply <salt.modules.state.apply>` module documentation for arguments and usage options
+    Reference the :py:func:`state.apply <salt.modules.state.apply_>` module documentation for arguments and usage options
 
     CLI Example:
 

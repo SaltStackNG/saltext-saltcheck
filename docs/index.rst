@@ -1,7 +1,19 @@
-``saltext-saltcheck``: Integrate Salt with Saltcheck
-====================================================
+``saltext-saltcheck``: unit tests for Salt states
+=================================================
 
-Salt Extension for Saltcheck: unit testing of Salt states
+SaltCheck runs tests written in ``.tst`` files against the states of a minion and reports
+the results, optionally as JUnit XML. It was part of the SaltStack NG core until it was
+migrated into this Salt extension.
+
+The extension provides:
+
+* the ``saltcheck`` :doc:`execution module <ref/modules/saltext.saltcheck.modules.saltcheck>`,
+  which runs the tests on minions;
+* the ``saltcheck`` :doc:`wrapper module <ref/wrapper/saltext.saltcheck.wrapper.saltcheck>`
+  for Salt SSH, which copies the states and tests to the target before running them.
+
+Writing tests, the supported assertions and examples are described in the
+:doc:`execution module reference <ref/modules/saltext.saltcheck.modules.saltcheck>`.
 
 .. toctree::
   :maxdepth: 2

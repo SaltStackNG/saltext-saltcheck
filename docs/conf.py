@@ -171,6 +171,27 @@ intersphinx_mapping = {
 # ----- Autodoc Config ---------------------------------------------------------------------------------------------->
 autodoc_default_options = {"member-order": "bysource"}
 autodoc_mock_imports = ["salt"]
+
+# Internals of the saltcheck execution module that are public only for the
+# loader or multiprocessing. Salt's own reference page excluded the same
+# classes and alias.
+# Matched by name: salt is mocked while building the docs, so aliases created
+# with salt.utils.functools do not carry a usable __module__.
+AUTODOC_SKIP_MEMBERS = {
+    "__virtual__",
+    "SaltCheck",
+    "StateTestLoader",
+    "run_state_tests_ssh",
+    "parallel_scheck",
+}
+
+
+def _autodoc_skip_member(app, what, name, obj, skip, options):  # pylint: disable=unused-argument
+    if name in AUTODOC_SKIP_MEMBERS:
+        return True
+    return None
+
+
 # <---- Autodoc Config -----------------------------------------------------------------------------------------------
 
 # Towncrier draft config
@@ -180,6 +201,7 @@ towncrier_draft_working_directory = str(PROJECT_ROOT_DIR)
 
 
 def setup(app):
+    app.connect("autodoc-skip-member", _autodoc_skip_member)
     app.add_crossref_type(
         directivename="fixture",
         rolename="fixture",
