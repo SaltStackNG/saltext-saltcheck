@@ -16,6 +16,7 @@ Salt Extension for Saltcheck: unit testing of Salt states
   :hidden:
 
   ref/modules/index
+  ref/wrapper/index
 
 .. toctree::
   :maxdepth: 2
