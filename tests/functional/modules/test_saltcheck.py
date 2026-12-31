@@ -52,6 +52,9 @@ def test_saltcheck_render_pyobjects_state(state_tree, saltcheck):
 
 
 def _run_pyobjects_state(state_tree, saltcheck, tpath):
+    # Forward slashes keep Windows paths free of backslash escapes in the
+    # Python (pyobjects) and YAML (.tst) sources below.
+    tpath = pathlib.Path(tpath).as_posix()
     sls_content = f"""
     #!pyobjects
 

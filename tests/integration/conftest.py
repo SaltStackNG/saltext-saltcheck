@@ -1,4 +1,5 @@
 import pathlib
+import shutil
 
 import pytest
 
@@ -46,25 +47,24 @@ FIXTURES_FILE_ROOT = pathlib.Path(__file__).resolve().parent.parent / "fixtures"
 
 
 @pytest.fixture(scope="package")
-def top_state_tree(tmp_path_factory):  # pragma: no cover
-    """
-    Extra base state tree holding a top file that assigns the
-    ``validate-saltcheck`` state, so highstate tests have something to run.
-    """
-    tree = tmp_path_factory.mktemp("state-tree-top")
-    (tree / "top.sls").write_text("base:\n  '*':\n    - validate-saltcheck\n")
-    return tree
-
-
-@pytest.fixture(scope="package")
-def file_roots(top_state_tree):  # pragma: no cover
+def file_roots(tmp_path_factory):  # pragma: no cover
     """
     The ``validate-saltcheck`` fixtures, with base and prod served from
-    separate roots so tests can tell the environments apart.
+    separate roots so tests can tell the environments apart, plus a base
+    top file assigning ``validate-saltcheck`` so highstate tests have
+    something to run.
+
+    The fixtures are copied next to the top file so that all roots share
+    one drive. On Windows, Salt's fileserver fails with "Paths don't have
+    the same drive" when file_roots of one environment span several drives.
     """
+    root = tmp_path_factory.mktemp("file-roots")
+    for saltenv in ("base", "prod"):
+        shutil.copytree(FIXTURES_FILE_ROOT / saltenv, root / saltenv)
+    (root / "base" / "top.sls").write_text("base:\n  '*':\n    - validate-saltcheck\n")
     return {
-        "base": [str(top_state_tree), str(FIXTURES_FILE_ROOT / "base")],
-        "prod": [str(FIXTURES_FILE_ROOT / "prod")],
+        "base": [str(root / "base")],
+        "prod": [str(root / "prod")],
     }
 
 
